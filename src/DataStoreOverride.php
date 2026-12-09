@@ -9,36 +9,21 @@ class DataStoreOverride extends DataStore
 {
     public function get($instance, $key, $default = null): mixed
     {
-        if (! Livewire::isLivewireRequest()) {
-            return parent::get($instance, $key, $default);
+        $native = parent::get($instance, $key, $default);
+
+        if ($key !== 'skipRender' || ! Livewire::isLivewireRequest()) {
+            return $native;
         }
 
-        if ($key === 'skipRender') {
-            try {
-                $partialsHook = app(PartialsHook::class);
+        try {
+            $partialsHook = app(PartialsHook::class);
 
-                if (! $partialsHook) {
-                    return parent::get($instance, $key, $default);
-                }
+            $partialsHook->setComponent($instance);
 
-                $partialsHook->setComponent($instance);
-
-                return $partialsHook->shouldSkipRender();
-            } catch (\Throwable $e) {
-                return parent::get($instance, $key, $default);
-            }
+            // Keep the native value: skipRender($html) stores the lazy placeholder HTML in this flag.
+            return $native ?: $partialsHook->shouldSkipRender();
+        } catch (\Throwable) {
+            return $native;
         }
-
-        return parent::get($instance, $key, $default);
-    }
-
-    public function set($instance, $key, $value)
-    {
-        if ($key === 'skipRender' && Livewire::isLivewireRequest()
-        ) {
-            return;
-        }
-
-        parent::set($instance, $key, $value);
     }
 }
