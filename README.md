@@ -3,6 +3,8 @@
 Livewire Partials provide a structured and explicit way to update **specific DOM fragments** of a Livewire component instead of re-rendering the entire component tree.
 This is especially useful for complex components such as data tables, where partial updates significantly improve performance and user experience.
 
+`📚` Learn more in our [Documentation](https://powercomponents.netlify.app/partials/).
+
 ## 🔥 Performance Impact
 
 **Rendering a table with 100 rows - Payload Size Comparison:**
