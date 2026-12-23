@@ -37,7 +37,8 @@ jobs:
 
       - name: Install Playwright
         run: |
-          npm install playwright@latest
+          # shortcut: pinned, Playwright 1.66 stops `playwright run-server` used by pest-plugin-browser 4.3; unpin once a newer plugin supports it
+          npm install playwright@1.65.2
           npx playwright install --with-deps
 
       - name: Execute tests
