@@ -7,6 +7,7 @@ use Illuminate\View\View;
 use Livewire\Component;
 use Livewire\ComponentHook;
 use Livewire\Drawer\Utils;
+use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
 use Livewire\Mechanisms\HandleComponents\ComponentContext;
 use Livewire\Mechanisms\HandleComponents\ViewContext;
 use PowerComponents\Partials\Attribute\PartialRender;
@@ -57,15 +58,21 @@ class PartialsHook extends ComponentHook
 
                         $viewContext = app(ViewContext::class);
 
-                        $html = $view->render(function (View $view) use ($viewContext): void {
-                            if (! array_key_exists('__partial', $view->getData())) {
-                                $view->with('__partial', $this->component);
-                            }
+                        // Like a full render or an island: without this, Livewire leaves its morph markers and loop keys out.
+                        app(ExtendBlade::class)->startLivewireRendering($this->component);
 
-                            $viewContext->extractFromEnvironment($view->getFactory());
-                        });
+                        try {
+                            $html = $view->render(function (View $view) use ($viewContext): void {
+                                if (! array_key_exists('__partial', $view->getData())) {
+                                    $view->with('__partial', $this->component);
+                                }
 
-                        $revertSharingComponentWithViews();
+                                $viewContext->extractFromEnvironment($view->getFactory());
+                            });
+                        } finally {
+                            app(ExtendBlade::class)->endLivewireRendering();
+                            $revertSharingComponentWithViews();
+                        }
                     }
 
                     if ($html === null) {
